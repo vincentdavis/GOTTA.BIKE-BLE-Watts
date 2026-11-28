@@ -10,14 +10,17 @@ sensor (Settings › Sensors; at least one service is always on). It is a
 **Dual record** (app-bar action) turns the phone into a BLE *central*
 instead: it connects to two real sensors, shows them side by side and
 records both to a CSV. Record-only, no rebroadcast (yet).
+Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
+(macOS 27+, App Store, sandboxed), one App Store record for Apple.
 
 ## Stack
-- Flutter (Dart >=3.1.3, Flutter >=3.3.0)
+- Flutter (Dart ^3.12.2; CI pins Flutter 3.44.7)
 - BLE: `universal_ble` ^2.0.4 — peripheral / GATT-server + advertising
 - `wakelock_plus` (keep screen on while advertising / dual recording);
   `shared_preferences` (persist presets, device identity, profiles, the
   sensor selection and the screen-off setting); `path_provider` +
-  `share_plus` (save Dual-record CSVs, share them)
+  `share_plus` (save Dual-record CSVs, share them); `url_launcher` (the
+  Settings › About privacy-policy link)
 - Android only: a small native foreground service (Kotlin, no plugin) for
   the optional "keep broadcasting with screen off" mode.
 - Material 3, dark theme. No state-management package; plain `StatefulWidget`.
@@ -56,7 +59,13 @@ records both to a CSV. Record-only, no rebroadcast (yet).
   readout. A 500 ms timer (`_onTick`) pushes `_broadcastValues` each tick:
   the running profile; else 0 W / 0 rpm in Test profile mode (never an
   unseen manual value before a run or after a coast-down); else the manual
-  values. Stopping the broadcast (any reason) also ends a running profile,
+  values. Bluetooth readiness (`_init`) is re-runnable: Bluetooth off,
+  a refused permission or a failed setup shows "Try again" instead of a
+  dead Start button, and turning Bluetooth back on re-registers the
+  services. It waits out iOS's brief `unknown` peripheral state
+  (`readiness()`), and treats Android's `unsupported` while the adapter is
+  off as "Bluetooth is off". Stopping the broadcast (any reason) also ends
+  a running profile,
   so a run never silently resumes after a gap. `test/emulator_page_test.dart`
   drives the whole screen with fake BLE platforms.
 - `lib/presets.dart` — pure `Preset` (power, cadence) model + `PresetStore`
@@ -65,7 +74,9 @@ records both to a CSV. Record-only, no rebroadcast (yet).
 - `lib/settings_page.dart` — Settings screen: sensor switches (locked while
   advertising; the last one on can't be turned off) and wheel circumference,
   the screen-off switch (Android only; applies immediately), the device
-  identity (name, manufacturer, model), and add/edit/delete the presets.
+  identity (name, manufacturer, model), add/edit/delete the presets, and
+  About › Privacy policy (`kPrivacyPolicyUrl` = https://ble.gotta.bike/privacy;
+  Google Play requires an in-app link; copies the link if no browser opens).
 - `lib/screen_off_mode.dart` — "keep broadcasting with screen off":
   `ScreenOffService` (method channel `gotta.bike/keep_alive`),
   `KeepAwake` (serialised; while advertising it always holds the screen
@@ -103,6 +114,12 @@ records both to a CSV. Record-only, no rebroadcast (yet).
   Manufacturer/Model for the DIS) + `DeviceIdentityStore` (`shared_preferences`),
   plus the advertisement name budget (`advertisedNameBudget`,
   `fitAdvertisedName`). The MAC address is OS-assigned and not settable.
+- `lib/layout.dart` — large-screen layout: `readablePadding` (centres a
+  page's scroll view at `kContentMaxWidth` 720 dp, or `kWideContentMaxWidth`
+  960 for Dual record and the profile editor, and adds the side/bottom
+  system insets) and `ReadableWidth` for non-scrolling bars. Use it for
+  every new page body so tablets, foldables, landscape, iPad and Mac
+  windows stay readable (phones are unchanged).
 - `lib/limits.dart` — pure shared bounds (`kPowerMax`, `kCadenceMax`);
   `presets.dart` re-exports it. Pure files must import this, not
   `presets.dart` (which pulls in `shared_preferences`).
@@ -147,9 +164,17 @@ records both to a CSV. Record-only, no rebroadcast (yet).
   PLACEHOLDER launcher icons and Play graphics and run
   `flutter_launcher_icons` (dev dependency) safely; never run that tool on
   its own (it corrupts `project.pbxproj`, see the yaml).
+- `macos/` — the native macOS app (App Store). `Runner/Release.entitlements`
+  = App Sandbox + Bluetooth + user-selected files read/write;
+  `DebugProfile.entitlements` adds only what `flutter run` needs. Info.plist
+  has the Bluetooth texts (same as iOS) and `NSAppSleepDisabled` (no App
+  Nap: a hidden window must keep notifying). `MainFlutterWindow.swift` sets
+  the title and the window's minimum / initial size. The product is
+  `BLE Watts.app`. Icons come from `generate_icon.py` (macOS grid).
 - `store/` — Play listing, privacy policy (`.md` + hosted `.html`, keep in
-  sync), Data safety and content-rating answers, release checklist, and the
-  store graphics. Update them when permissions or features change.
+  sync), Data safety and content-rating answers, release checklist, the
+  Apple (iPhone/iPad/Mac) checklist `apple-app-store.md`, and the store
+  graphics. Update them when permissions or features change.
 
 ## Protocol invariants (do not break)
 - CPM packet (`0x2A63`) is little-endian: uint16 flags (`0x0020` = crank data
@@ -240,6 +265,16 @@ records both to a CSV. Record-only, no rebroadcast (yet).
 - iOS advertises standard 16-bit service UUIDs only in the FOREGROUND; a
   backgrounded iPhone is invisible to non-Apple centrals. Do not try to "fix"
   background discovery — it is an OS limitation, not a bug.
+- Android SDK levels are pinned in `android/app/build.gradle.kts`
+  (`minSdk = 24`, `targetSdk = 36`, Play's requirement since 2026-08-31),
+  not Flutter's defaults. Raise `targetSdk` deliberately each year and
+  re-test on a tablet and a foldable (API 37 drops the large-screen
+  orientation/resizability opt-outs). The manifest marks location, GPS and
+  touchscreen optional so Play doesn't hide the app from Wi-Fi-only
+  tablets and Chromebooks; only `bluetooth_le` is required. Keep
+  `configChanges` incl. `screenSize|smallestScreenSize|screenLayout`: the
+  broadcast lives in the activity's engine, so a fold/unfold or rotation
+  must not recreate it.
 - Android requires chipset advertiser support; check
   `UniversalBlePeripheral.getCapabilities().supportsPeripheralMode` at runtime.
 - A backgrounded / screen-off Flutter app is suspended by Android: the 500 ms
@@ -268,10 +303,16 @@ records both to a CSV. Record-only, no rebroadcast (yet).
   notifications for the main engine.
 - Play Console: the `connectedDevice` foreground service needs the
   foreground-service declaration (App content) before release.
-- iOS deployment target is 15.0 in `ios/Runner.xcodeproj/project.pbxproj`
-  (Xcode 27 supports 15.0+; `universal_ble` via Swift Package Manager needs
-  >= 13.1). Re-running `flutter create` resets it to 13.0 and breaks the iOS
-  build — bump it back to 15.0.
+- Minimum OS is 27.0 on Apple: `IPHONEOS_DEPLOYMENT_TARGET` in
+  `ios/Runner.xcodeproj/project.pbxproj` and `MACOSX_DEPLOYMENT_TARGET` in
+  `macos/Runner.xcodeproj/project.pbxproj` (needs Xcode 27+). Re-running
+  `flutter create` resets them (13.0 / 10.15): set them back to 27.0. The
+  iOS target is iPhone + iPad (`TARGETED_DEVICE_FAMILY = "1,2"`).
+- macOS: the Mac App Store build shares the iOS bundle ID (universal
+  purchase). Bluetooth needs `com.apple.security.device.bluetooth` in both
+  entitlements files, or `universal_ble` reports Bluetooth unsupported.
+  The screen-off mode is Android only; on a desktop Dual record also offers
+  "Save CSV as…" (`RecordingFiles.canSaveAs`).
 - iOS bundle ID is `ble.watts.bike.gotta` (Android's applicationId is
   `ble.make.bike.gotta`; they are independent). `ios/Runner/Info.plist` sets
   `ITSAppUsesNonExemptEncryption = false` and has no background modes (iOS
