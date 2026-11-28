@@ -102,9 +102,10 @@ open macos/Runner.xcworkspace               # Product › Archive, then Distribu
 Reuse the text in `listing.md`. Apple specifics:
 
 - [ ] Name (30 chars) `GOTTA.BIKE: BLE Watts`; subtitle (30 chars); promo
-      text; description; keywords (100 chars, comma-separated); support URL;
-      marketing URL (the website); privacy policy URL (hosted
-      `privacy-policy.html`).
+      text; description; keywords (100 chars, comma-separated); support URL
+      `https://ble.gotta.bike/support`; marketing URL
+      `https://ble.gotta.bike`; privacy policy URL
+      `https://ble.gotta.bike/privacy`.
 - [ ] Category: Health & Fitness (secondary: Sports or Utilities).
 - [ ] Screenshots (**verify** current sizes in App Store Connect): iPhone
       6.9" (1320x2868 portrait), iPad 13" (2064x2752 portrait), Mac
