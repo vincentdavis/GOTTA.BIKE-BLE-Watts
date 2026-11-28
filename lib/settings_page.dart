@@ -170,7 +170,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 4),
             Text(
               'How the sensor appears to Zwift and other apps. Cosmetic — it does '
-              'not affect measurements. The MAC address is set by the phone and '
+              'not affect measurements. The MAC address is set by the device and '
               'cannot be changed.',
               style: theme.textTheme.bodySmall,
             ),
