@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'device_identity.dart';
+import 'layout.dart';
 import 'presets.dart';
-import 'responsive.dart';
 import 'sensor_config.dart';
+
+/// The hosted privacy policy, linked from Settings › About (Google Play
+/// requires an in-app link). Keep it in step with `store/privacy-policy.md`.
+const String kPrivacyPolicyUrl = 'https://ble.gotta.bike/privacy';
+
+/// Opens [url] in the browser; returns whether it could.
+Future<bool> openExternalUrl(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// Settings screen: the emulated sensors, screen-off broadcasting, the BLE
 /// device identity and the quick-select presets.
@@ -23,6 +32,7 @@ class SettingsPage extends StatefulWidget {
     this.onSensorsChanged,
     this.screenOff = false,
     this.onScreenOffChanged,
+    this.openUrl = openExternalUrl,
   });
 
   final DeviceIdentity identity;
@@ -44,6 +54,9 @@ class SettingsPage extends StatefulWidget {
   final bool screenOff;
   final ValueChanged<bool>? onScreenOffChanged;
 
+  /// Opens a link (the privacy policy); replaceable in tests.
+  final Future<bool> Function(Uri url) openUrl;
+
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
@@ -53,6 +66,26 @@ class _SettingsPageState extends State<SettingsPage> {
   late bool _screenOff = widget.screenOff;
 
   void _commit() => widget.onChanged(List.of(_items));
+
+  /// Opens the privacy policy; if no browser can, copies the link instead.
+  Future<void> _openPrivacyPolicy() async {
+    var opened = false;
+    try {
+      opened = await widget.openUrl(Uri.parse(kPrivacyPolicyUrl));
+    } catch (_) {}
+    if (opened || !mounted) return;
+    await Clipboard.setData(const ClipboardData(text: kPrivacyPolicyUrl));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Couldn’t open a browser. The link is copied: $kPrivacyPolicyUrl',
+          ),
+        ),
+      );
+  }
 
   Future<void> _edit({int? index}) async {
     final result = await showDialog<Preset>(
@@ -97,108 +130,125 @@ class _SettingsPageState extends State<SettingsPage> {
     final canAdd = _items.length < kMaxPresets;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: contentPadding(context, const EdgeInsets.all(16)),
-        children: [
-          if (widget.onSensorsChanged != null) ...[
-            _SensorsSection(
-              sensors: widget.sensors,
-              advertising: widget.advertising,
-              onChanged: widget.onSensorsChanged!,
+      body: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          padding: readablePadding(context, constraints.maxWidth),
+          children: [
+            if (widget.onSensorsChanged != null) ...[
+              _SensorsSection(
+                sensors: widget.sensors,
+                advertising: widget.advertising,
+                onChanged: widget.onSensorsChanged!,
+              ),
+              const SizedBox(height: 8),
+              const Divider(),
+              const SizedBox(height: 8),
+            ],
+            if (widget.onScreenOffChanged != null) ...[
+              Text('Screen off', style: theme.textTheme.titleMedium),
+              SwitchListTile(
+                key: const ValueKey('screen-off'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Keep broadcasting with screen off'),
+                subtitle: const Text(
+                  'While broadcasting, the screen stays on as long as the app '
+                  'is open. Turn this on to also keep broadcasting if the '
+                  'screen turns off or you switch apps. A notification with a '
+                  'Stop button shows while it runs. Uses more battery.',
+                ),
+                value: _screenOff,
+                onChanged: (value) {
+                  setState(() => _screenOff = value);
+                  widget.onScreenOffChanged!(value);
+                },
+              ),
+              const SizedBox(height: 8),
+              const Divider(),
+              const SizedBox(height: 8),
+            ],
+            Text('Device identity', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'How the sensor appears to Zwift and other apps. Cosmetic — it does '
+              'not affect measurements. The MAC address is set by the device and '
+              'cannot be changed.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            _DeviceIdentitySection(
+              identity: widget.identity,
+              onChanged: widget.onIdentityChanged,
             ),
             const SizedBox(height: 8),
             const Divider(),
             const SizedBox(height: 8),
-          ],
-          if (widget.onScreenOffChanged != null) ...[
-            Text('Screen off', style: theme.textTheme.titleMedium),
-            SwitchListTile(
-              key: const ValueKey('screen-off'),
+            Text('Quick-select levels', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Define up to $kMaxPresets (power, cadence) presets. They appear as '
+              'chips on the main screen — tap one to set the current level.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 16),
+            if (_items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
+                child: Center(
+                  child: Text(
+                    'No presets. Add one below.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ),
+            for (var i = 0; i < _items.length; i++)
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  title: Text(_items[i].displayLabel),
+                  subtitle: Text(
+                    '${_items[i].power} W · ${_items[i].cadence} rpm',
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Edit',
+                        onPressed: () => _edit(index: i),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Delete',
+                        onPressed: () => _delete(i),
+                      ),
+                    ],
+                  ),
+                  onTap: () => _edit(index: i),
+                ),
+              ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: canAdd ? () => _edit() : null,
+              icon: const Icon(Icons.add),
+              label: Text(
+                canAdd ? 'Add preset' : 'Maximum $kMaxPresets presets',
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 8),
+            Text('About', style: theme.textTheme.titleMedium),
+            ListTile(
+              key: const ValueKey('privacy-policy'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Keep broadcasting with screen off'),
-              subtitle: const Text(
-                'While broadcasting, the screen stays on as long as the app '
-                'is open. Turn this on to also keep broadcasting if the '
-                'screen turns off or you switch apps. A notification with a '
-                'Stop button shows while it runs. Uses more battery.',
-              ),
-              value: _screenOff,
-              onChanged: (value) {
-                setState(() => _screenOff = value);
-                widget.onScreenOffChanged!(value);
-              },
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text('Privacy policy'),
+              subtitle: const Text(kPrivacyPolicyUrl),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: _openPrivacyPolicy,
             ),
-            const SizedBox(height: 8),
-            const Divider(),
-            const SizedBox(height: 8),
           ],
-          Text('Device identity', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'How the sensor appears to Zwift and other apps. Cosmetic — it does '
-            'not affect measurements. The MAC address is set by the device and '
-            'cannot be changed.',
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          _DeviceIdentitySection(
-            identity: widget.identity,
-            onChanged: widget.onIdentityChanged,
-          ),
-          const SizedBox(height: 8),
-          const Divider(),
-          const SizedBox(height: 8),
-          Text('Quick-select levels', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Define up to $kMaxPresets (power, cadence) presets. They appear as '
-            'chips on the main screen — tap one to set the current level.',
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          if (_items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Center(
-                child: Text(
-                  'No presets. Add one below.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-            ),
-          for (var i = 0; i < _items.length; i++)
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(child: Text('${i + 1}')),
-                title: Text(_items[i].displayLabel),
-                subtitle: Text(
-                  '${_items[i].power} W · ${_items[i].cadence} rpm',
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined),
-                      tooltip: 'Edit',
-                      onPressed: () => _edit(index: i),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Delete',
-                      onPressed: () => _delete(i),
-                    ),
-                  ],
-                ),
-                onTap: () => _edit(index: i),
-              ),
-            ),
-          const SizedBox(height: 12),
-          FilledButton.tonalIcon(
-            onPressed: canAdd ? () => _edit() : null,
-            icon: const Icon(Icons.add),
-            label: Text(canAdd ? 'Add preset' : 'Maximum $kMaxPresets presets'),
-          ),
-        ],
+        ),
       ),
     );
   }

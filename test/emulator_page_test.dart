@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cps_emulator/main.dart';
-import 'package:cps_emulator/responsive.dart';
+import 'package:cps_emulator/layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +16,16 @@ import 'fake_central_platform.dart';
 /// A BLE peripheral that supports advertising and records notifications.
 class FakeAdvertiser extends UniversalBlePeripheralUnsupported {
   bool advertising = false;
+
+  /// Readiness answers, one per call; the last one repeats.
+  List<PeripheralReadinessState> readiness = [PeripheralReadinessState.ready];
+
+  /// Services added, by 16-bit id (e.g. `1818`).
+  final added = <String>[];
+
+  @override
+  Future<PeripheralReadinessState> getAvailabilityState() async =>
+      readiness.length > 1 ? readiness.removeAt(0) : readiness.first;
 
   /// Power (W) of each Cycling Power Measurement sent.
   final powers = <int>[];
@@ -37,7 +47,7 @@ class FakeAdvertiser extends UniversalBlePeripheralUnsupported {
     PeripheralService service, {
     bool primary = true,
     Duration? timeout,
-  }) async {}
+  }) async => added.add(service.uuid.substring(4, 8).toLowerCase());
 
   @override
   Future<void> clearServices() async {}
@@ -73,12 +83,26 @@ class FakeAdvertiser extends UniversalBlePeripheralUnsupported {
       const [];
 }
 
+/// A central whose permission request can be refused.
+class PermissionCentral extends FakeCentralPlatform {
+  bool denyPermission = false;
+
+  @override
+  Future<void> requestPermissions({
+    bool withAndroidFineLocation = false,
+  }) async {
+    if (denyPermission) throw Exception('denied');
+  }
+}
+
 void main() {
   late FakeAdvertiser advertiser;
+  late PermissionCentral central;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    UniversalBle.setInstance(FakeCentralPlatform());
+    central = PermissionCentral();
+    UniversalBle.setInstance(central);
     advertiser = FakeAdvertiser();
     UniversalBlePeripheral.setInstance(advertiser);
     // wakelock_plus: answer its pigeon "toggle" call with an empty success.
@@ -90,18 +114,21 @@ void main() {
         );
   });
 
+  /// [size] is in logical pixels; the default is a 360x800 phone.
   Future<void> pumpApp(
     WidgetTester tester, {
-    Size size = const Size(1080, 2400), // 360x800
-    double dpr = 3.0,
+    Size size = const Size(360, 800),
+    bool expectReady = true,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = dpr;
+    tester.view.physicalSize = size * 3.0;
+    tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const CpsEmulatorApp());
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('Ready. Tap Start to advertise.'), findsOneWidget);
+    if (expectReady) {
+      expect(find.text('Ready. Tap Start to advertise.'), findsOneWidget);
+    }
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
@@ -130,7 +157,7 @@ void main() {
     tester,
   ) async {
     // iPad Pro 13" landscape: 1376x1032 pt.
-    await pumpApp(tester, size: const Size(2752, 2064), dpr: 2.0);
+    await pumpApp(tester, size: const Size(1376, 1032));
     for (final text in ['Start advertising', 'Manual']) {
       final rect = tester.getRect(
         find
@@ -142,7 +169,7 @@ void main() {
             )
             .first,
       );
-      expect(rect.width, lessThanOrEqualTo(kMaxContentWidth), reason: text);
+      expect(rect.width, lessThanOrEqualTo(kContentMaxWidth), reason: text);
       expect(rect.center.dx, closeTo(1376 / 2, 1), reason: text);
     }
     await tapText(tester, 'Test profile');
@@ -198,5 +225,139 @@ void main() {
     expect(advertiser.powers.every((p) => p == 0), isTrue);
     expect(find.text('Stop profile', skipOffstage: false), findsNothing);
     await stopIfAdvertising(tester);
+  });
+
+  group('large and landscape screens', () {
+    // A 10-inch tablet in landscape: the content is centred at a readable
+    // width instead of stretching across the screen.
+    testWidgets('a tablet centres the main screen and Settings', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(1280, 800));
+      final start = tester.getRect(find.text('Start advertising'));
+      final button = tester.getRect(
+        find.ancestor(
+          of: find.text('Start advertising'),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
+      );
+      expect(button.width, lessThanOrEqualTo(720));
+      expect(button.center.dx, closeTo(640, 1));
+      expect(start.center.dx, closeTo(640, 30));
+      final modes = tester.getRect(
+        find.byWidgetPredicate((w) => w is SegmentedButton).first,
+      );
+      expect(modes.width, lessThanOrEqualTo(720));
+      expect(modes.center.dx, closeTo(640, 1));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      final list = tester.widget<ListView>(find.byType(ListView).first);
+      final padding = list.padding!.resolve(TextDirection.ltr);
+      expect(padding.left, 280); // (1280 - 720) / 2
+      expect(padding.right, 280);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a phone in landscape keeps Start reachable', (tester) async {
+      await pumpApp(tester, size: const Size(800, 360));
+      final start = find.text('Start advertising');
+      expect(start.hitTestable(), findsOneWidget);
+      expect(tester.getRect(start).bottom, lessThanOrEqualTo(360));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a narrow foldable cover screen has no overflow', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: const Size(320, 720));
+      await tapText(tester, 'Test profile');
+      expect(find.text('Start advertising').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('getting Bluetooth ready', () {
+    const ready = 'Ready. Tap Start to advertise.';
+
+    testWidgets('Bluetooth off at launch: says so, then gets ready when on', (
+      tester,
+    ) async {
+      central.availability = AvailabilityState.poweredOff;
+      // Android reports "unsupported" while the adapter is off.
+      advertiser.readiness = [PeripheralReadinessState.unsupported];
+      await pumpApp(tester, expectReady: false);
+      expect(find.textContaining('Bluetooth is off'), findsOneWidget);
+      expect(find.textContaining('not supported'), findsNothing);
+      expect(find.text('Try again'), findsOneWidget);
+
+      central.availability = AvailabilityState.poweredOn;
+      advertiser.readiness = [PeripheralReadinessState.ready];
+      central.updateAvailability(AvailabilityState.poweredOn);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text(ready), findsOneWidget);
+      expect(find.text('Start advertising'), findsOneWidget);
+    });
+
+    testWidgets('waits for iOS to leave the unknown state', (tester) async {
+      advertiser.readiness = [
+        PeripheralReadinessState.unknown,
+        PeripheralReadinessState.unknown,
+        PeripheralReadinessState.ready,
+      ];
+      await pumpApp(tester, expectReady: false);
+      expect(advertiser.added, isEmpty); // nothing added while unknown
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text(ready), findsOneWidget);
+      expect(advertiser.added, ['180a', '1818']);
+    });
+
+    testWidgets('a refused permission can be retried', (tester) async {
+      central.denyPermission = true;
+      await pumpApp(tester, expectReady: false);
+      expect(find.textContaining('permission is needed'), findsOneWidget);
+
+      central.denyPermission = false;
+      await tapText(tester, 'Try again');
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text(ready), findsOneWidget);
+    });
+
+    testWidgets('a device without peripheral support offers no retry', (
+      tester,
+    ) async {
+      advertiser.readiness = [PeripheralReadinessState.unsupported];
+      await pumpApp(tester, expectReady: false);
+      expect(find.textContaining('not supported'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      final button = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('Start advertising'),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
+      );
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('Bluetooth off while advertising stops, and re-registers', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tapText(tester, 'Start advertising');
+      advertiser.added.clear();
+      central.updateAvailability(AvailabilityState.poweredOff);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.textContaining('Bluetooth was turned off'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+
+      central.updateAvailability(AvailabilityState.poweredOn);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text(ready), findsOneWidget);
+      expect(advertiser.added, ['180a', '1818']); // services set up again
+    });
   });
 }

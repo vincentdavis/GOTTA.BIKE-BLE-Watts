@@ -26,7 +26,7 @@ before you rely on it.
 | Category | set in App Store Connect | `LSApplicationCategoryType = public.app-category.healthcare-fitness` |
 | Other | no background modes (iOS only advertises service UUIDs in the foreground) | `NSAppSleepDisabled` (no App Nap while the window is hidden) |
 
-The UI centres a column at most 720 pt wide (`lib/responsive.dart`), so it
+The UI centres a column at most 720 pt wide (`lib/layout.dart`), so it
 reads well on every iPad size and in any Mac window.
 
 ## 2. Accounts and the App Store Connect record
