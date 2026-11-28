@@ -127,9 +127,10 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 
 ## 9. App content (Monitor and improve › App content)
 
-- [ ] **Privacy policy**: fill in the placeholders in `website/` and deploy
-      it to Cloudflare Pages (`website/README.md`), then paste
-      `https://ble.gotta.bike/privacy`.
+- [ ] **Privacy policy**: deploy `website/` to Cloudflare Pages
+      (`website/README.md`), then paste `https://ble.gotta.bike/privacy`.
+      The app links to that URL from Settings › About (Play requires an
+      in-app link; `kPrivacyPolicyUrl` in `lib/settings_page.dart`).
 - [ ] **Ads**: no ads.
 - [ ] **App access**: all functionality is available without special access
       (no login).
