@@ -483,7 +483,7 @@ class _DeviceIdentitySectionState extends State<_DeviceIdentitySection> {
           leading: Icon(Icons.bluetooth),
           title: Text('Bluetooth address (MAC)'),
           subtitle: Text(
-            'Assigned and randomised by Android — not readable in-app and not '
+            'Assigned and randomised by the system — not readable in-app and not '
             'changeable. Scan from another device (e.g. nRF Connect) to see it.',
           ),
           dense: true,

@@ -200,7 +200,11 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
 - `tool/screenshots/capture_test.dart` — renders
   `website/assets/screenshots/*.png` from the real widgets with fake BLE
   (`flutter test tool/screenshots/capture_test.dart --update-goldens`);
-  outside `test/` so CI doesn't run it.
+  outside `test/` so CI doesn't run it. `SHOTS=apple` renders the App
+  Store sets (iPhone 6.9", iPad 13", Mac, as iOS / macOS) into
+  `store/screenshots/apple/`; then run `tool/screenshots/flatten_alpha.py`.
+  Apple listing text and questionnaires: `store/app-store-listing.md`.
+  In-app text must not name Android on Apple platforms (guideline 2.3.10).
 
 ## Protocol invariants (do not break)
 - CPM packet (`0x2A63`) is little-endian: uint16 flags (`0x0020` = crank data

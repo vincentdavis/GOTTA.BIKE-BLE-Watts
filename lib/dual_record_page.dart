@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -136,8 +137,11 @@ class _DualRecordPageState extends State<DualRecordPage> {
     try {
       await UniversalBle.requestPermissions(withAndroidFineLocation: false);
     } catch (e) {
-      return 'Bluetooth permission is needed to find sensors '
-          '(Settings › Apps › Permissions › Nearby devices).';
+      return defaultTargetPlatform == TargetPlatform.android
+          ? 'Bluetooth permission is needed to find sensors '
+                '(Settings › Apps › Permissions › Nearby devices).'
+          : 'Bluetooth permission is needed to find sensors. Allow it in '
+                'the system Settings for this app.';
     }
     try {
       final state = await UniversalBle.getBluetoothAvailabilityState();
