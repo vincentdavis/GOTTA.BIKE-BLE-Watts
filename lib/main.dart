@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -142,9 +143,13 @@ class _EmulatorPageState extends State<EmulatorPage> {
 
   static const String _bluetoothOff =
       'Bluetooth is off. Turn it on to broadcast.';
-  static const String _permissionNeeded =
+
+  /// Android calls the permission "Nearby devices"; the other platforms
+  /// just say Bluetooth. Apple rejects apps that name other platforms.
+  static String get _permissionNeeded =>
       'Bluetooth permission is needed to broadcast. Allow it in the system '
-      'Settings for this app (Nearby devices on Android), then tap Try again.';
+      'Settings for this app${defaultTargetPlatform == TargetPlatform.android ? ' (Nearby devices)' : ''}, '
+      'then tap Try again.';
 
   void _notReady(String status) {
     if (!mounted) return;

@@ -23,7 +23,7 @@ before you rely on it.
 | Sandbox / capabilities | (iOS apps are always sandboxed) | `Release.entitlements`: App Sandbox, Bluetooth (`com.apple.security.device.bluetooth`), user-selected files read/write (CSV import and "Save CSV as…") |
 | Export compliance | `ITSAppUsesNonExemptEncryption = false` | same |
 | Privacy manifest | `ios/Runner/PrivacyInfo.xcprivacy` | `macos/Runner/PrivacyInfo.xcprivacy` (same content: no tracking, no data collected, UserDefaults reason CA92.1) |
-| Category | set in App Store Connect | `LSApplicationCategoryType = public.app-category.healthcare-fitness` |
+| Category | set in App Store Connect | `LSApplicationCategoryType = public.app-category.utilities` |
 | Other | no background modes (iOS only advertises service UUIDs in the foreground) | `NSAppSleepDisabled` (no App Nap while the window is hidden) |
 
 The UI centres a column at most 720 pt wide (`lib/layout.dart`), so it
@@ -99,14 +99,14 @@ open macos/Runner.xcworkspace               # Product › Archive, then Distribu
 
 ## 7. Store listing (per platform)
 
-Reuse the text in `listing.md`. Apple specifics:
+The full Apple listing (text, keywords, screenshots, App Privacy, age rating, review notes) is in `app-store-listing.md`. Checklist:
 
 - [ ] Name (30 chars) `GOTTA.BIKE: BLE Watts`; subtitle (30 chars); promo
       text; description; keywords (100 chars, comma-separated); support URL
       `https://ble.gotta.bike/support`; marketing URL
       `https://ble.gotta.bike`; privacy policy URL
       `https://ble.gotta.bike/privacy`.
-- [ ] Category: Health & Fitness (secondary: Sports or Utilities).
+- [ ] Category: Utilities (secondary: Sports); reasoning in `app-store-listing.md`.
 - [ ] Screenshots (**verify** current sizes in App Store Connect): iPhone
       6.9" (1320x2868 portrait), iPad 13" (2064x2752 portrait), Mac
       (2880x1800, 16:10). Larger sets scale down to the smaller devices.

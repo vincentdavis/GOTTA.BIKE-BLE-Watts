@@ -1,10 +1,17 @@
-// Renders the website screenshots (website/assets/screenshots/*.png) from
-// the real widgets with fake BLE platforms, at 1080x2340 (360x780 dp x 3).
+// Renders screenshots from the real widgets with fake BLE platforms:
+//
+// * the website set (website/assets/screenshots/*.png), 1080x2340
+//   (360x780 dp x 3), as Android;
+// * with SHOTS=apple, the App Store sets in store/screenshots/apple/:
+//   iPhone 6.9" 1320x2868, iPad 13" 2064x2752 (both portrait) and Mac
+//   2880x1800, rendered as iOS / macOS so Android-only settings are hidden
+//   (see store/app-store-listing.md).
 //
 // It lives outside test/ so `flutter test` and CI don't run it. Run it from
 // the repo root with:
 //
 //   flutter test tool/screenshots/capture_test.dart --update-goldens
+//   SHOTS=apple flutter test tool/screenshots/capture_test.dart --update-goldens
 //
 // Fonts: widget tests render text with a placeholder font unless real fonts
 // are loaded, so this loads Roboto and the Material icons from the Flutter
@@ -35,7 +42,81 @@ import 'package:universal_ble/src/universal_ble.g.dart' show PeripheralService;
 
 import '../../test/fake_central_platform.dart';
 
-const _out = '../../website/assets/screenshots';
+/// One screenshot set: where it goes, the screen size and the platform the
+/// widgets render as.
+class _Target {
+  const _Target(
+    this.out,
+    this.size,
+    this.ratio,
+    this.platform, {
+    this.top = 0,
+    this.bottom = 0,
+    this.numbered = false,
+  });
+
+  /// Output folder, relative to this file.
+  final String out;
+
+  /// Physical pixels.
+  final Size size;
+  final double ratio;
+  final TargetPlatform platform;
+
+  /// System insets in logical pixels (status bar / Dynamic Island, home
+  /// indicator), so the layout sits where it does on the device.
+  final double top, bottom;
+
+  /// App Store sets are prefixed 01-, 02-, ... in upload order.
+  final bool numbered;
+}
+
+const _website = [
+  _Target(
+    '../../website/assets/screenshots',
+    Size(1080, 2340),
+    3,
+    TargetPlatform.android,
+  ),
+];
+
+const _apple = '../../store/screenshots/apple';
+const _appStore = [
+  _Target(
+    '$_apple/iphone-6.9',
+    Size(1320, 2868),
+    3,
+    TargetPlatform.iOS,
+    top: 62,
+    bottom: 34,
+    numbered: true,
+  ),
+  _Target(
+    '$_apple/ipad-13',
+    Size(2064, 2752),
+    2,
+    TargetPlatform.iOS,
+    top: 24,
+    bottom: 20,
+    numbered: true,
+  ),
+  _Target(
+    '$_apple/mac',
+    Size(2880, 1800),
+    2,
+    TargetPlatform.macOS,
+    numbered: true,
+  ),
+];
+
+/// Upload order of the App Store screenshots.
+const _order = [
+  'manual',
+  'test-profile',
+  'dual-record',
+  'profile-editor',
+  'settings',
+];
 
 class _Advertiser extends UniversalBlePeripheralUnsupported {
   @override
@@ -49,6 +130,10 @@ class _Advertiser extends UniversalBlePeripheralUnsupported {
         supportsTargetedCharacteristicUpdate: false,
         supportsAdvertisingTimeout: false,
       );
+
+  @override
+  Future<PeripheralReadinessState> getAvailabilityState() async =>
+      PeripheralReadinessState.ready;
 
   @override
   Future<void> addService(
@@ -128,14 +213,28 @@ Future<void> _loadFonts() async {
 
 const _fallback = 'ScreenshotFallback';
 
-/// The app's theme (`CpsEmulatorApp`) plus a symbol fallback font.
+/// The app's theme (`CpsEmulatorApp`) plus a symbol fallback font. The
+/// typography is pinned to Roboto: on iOS / macOS Material asks for the
+/// system font, which `flutter test` can't load.
 final _theme = ThemeData(
   brightness: Brightness.dark,
   useMaterial3: true,
+  typography: Typography.material2021(platform: TargetPlatform.android),
   fontFamilyFallback: const [_fallback],
 );
 
 void main() {
+  final targets = Platform.environment['SHOTS'] == 'apple'
+      ? _appStore
+      : _website;
+  for (final target in targets) {
+    group(target.out.split('/').last, () => _shots(target));
+  }
+}
+
+void _shots(_Target target) {
+  final variant = TargetPlatformVariant.only(target.platform);
+
   setUpAll(() async {
     WidgetsApp.debugAllowBannerOverride = false; // no DEBUG ribbon
     await _loadFonts();
@@ -162,20 +261,34 @@ void main() {
   });
 
   void phone(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 3.0;
+    tester.view.physicalSize = target.size;
+    tester.view.devicePixelRatio = target.ratio;
+    tester.view.padding = FakeViewPadding(
+      top: target.top * target.ratio,
+      bottom: target.bottom * target.ratio,
+    );
+    tester.view.viewPadding = tester.view.padding;
     addTearDown(tester.view.reset);
   }
+
+  void shotTest(String name, WidgetTesterCallback body) =>
+      testWidgets(name, body, variant: variant);
 
   Future<void> pumpMs(WidgetTester tester, int ms) async {
     await tester.pump(Duration(milliseconds: ms));
     await tester.pump();
   }
 
-  Future<void> shoot(String name) => expectLater(
-    find.byType(MaterialApp).first,
-    matchesGoldenFile('$_out/$name.png'),
-  );
+  Future<void> shoot(String name) {
+    final n = _order.indexOf(name) + 1;
+    final file = target.numbered
+        ? '${n.toString().padLeft(2, '0')}-$name'
+        : name;
+    return expectLater(
+      find.byType(MaterialApp).first,
+      matchesGoldenFile('${target.out}/$file.png'),
+    );
+  }
 
   Future<void> startApp(WidgetTester tester) async {
     phone(tester);
@@ -199,7 +312,7 @@ void main() {
     }
   }
 
-  testWidgets('manual', (tester) async {
+  shotTest('manual', (tester) async {
     await startApp(tester);
     await tester.tap(find.text('Start advertising'));
     await pumpMs(tester, 1200);
@@ -207,7 +320,7 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('test-profile', (tester) async {
+  shotTest('test-profile', (tester) async {
     await startApp(tester);
     await tester.tap(find.text('Test profile'));
     await pumpMs(tester, 50);
@@ -231,14 +344,14 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('settings', (tester) async {
+  shotTest('settings', (tester) async {
     await startApp(tester);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await shoot('settings');
   });
 
-  testWidgets('profile-editor', (tester) async {
+  shotTest('profile-editor', (tester) async {
     phone(tester);
     final profile = kCdaCrrMassProfile
         .duplicate(id: 'shot')
@@ -299,7 +412,7 @@ void main() {
     await shoot('profile-editor');
   });
 
-  testWidgets('dual-record', (tester) async {
+  shotTest('dual-record', (tester) async {
     phone(tester);
     final ble = FakeCentralPlatform();
     UniversalBle.setInstance(ble);
