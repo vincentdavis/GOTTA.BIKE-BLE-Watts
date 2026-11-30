@@ -11,6 +11,12 @@ import 'sensor_config.dart';
 /// requires an in-app link). Keep it in step with `store/privacy-policy.md`.
 const String kPrivacyPolicyUrl = 'https://ble.gotta.bike/privacy';
 
+/// Where to get help, report a bug or ask for a feature: the GitHub issues
+/// of the public repository, linked from Settings › About. Keep it in step
+/// with `website/support.html`.
+const String kSupportUrl =
+    'https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues';
+
 /// Opens [url] in the browser; returns whether it could.
 Future<bool> openExternalUrl(Uri url) =>
     launchUrl(url, mode: LaunchMode.externalApplication);
@@ -59,7 +65,7 @@ class SettingsPage extends StatefulWidget {
   /// (Windows); the name field then says so.
   final bool nameAdvertised;
 
-  /// Opens a link (the privacy policy); replaceable in tests.
+  /// Opens a link (privacy policy, support); replaceable in tests.
   final Future<bool> Function(Uri url) openUrl;
 
   @override
@@ -72,22 +78,20 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _commit() => widget.onChanged(List.of(_items));
 
-  /// Opens the privacy policy; if no browser can, copies the link instead.
-  Future<void> _openPrivacyPolicy() async {
+  /// Opens [link] in the browser; if no browser can, copies it instead.
+  Future<void> _openLink(String link) async {
     var opened = false;
     try {
-      opened = await widget.openUrl(Uri.parse(kPrivacyPolicyUrl));
+      opened = await widget.openUrl(Uri.parse(link));
     } catch (_) {}
     if (opened || !mounted) return;
-    await Clipboard.setData(const ClipboardData(text: kPrivacyPolicyUrl));
+    await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Couldn’t open a browser. The link is copied: $kPrivacyPolicyUrl',
-          ),
+        SnackBar(
+          content: Text('Couldn’t open a browser. The link is copied: $link'),
         ),
       );
   }
@@ -245,13 +249,25 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 8),
             Text('About', style: theme.textTheme.titleMedium),
             ListTile(
+              key: const ValueKey('support'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.help_outline),
+              title: const Text('Help & feedback'),
+              subtitle: const Text(
+                'Ask a question, report a problem or suggest a feature '
+                'on GitHub',
+              ),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _openLink(kSupportUrl),
+            ),
+            ListTile(
               key: const ValueKey('privacy-policy'),
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.privacy_tip_outlined),
               title: const Text('Privacy policy'),
               subtitle: const Text(kPrivacyPolicyUrl),
               trailing: const Icon(Icons.open_in_new),
-              onTap: _openPrivacyPolicy,
+              onTap: () => _openLink(kPrivacyPolicyUrl),
             ),
           ],
         ),

@@ -1,0 +1,35 @@
+name: Question / help
+description: Ask how something works or get help using the app.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking! Please check the [troubleshooting answers](https://ble.gotta.bike/support#faq) first. Issues are public, so don't include anything private.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what happened?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Mac (App Store)
+        - Mac (download)
+        - Android phone
+        - Android tablet / foldable / Chromebook
+        - Windows
+        - Not platform specific
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: App or bike computer you're connecting to
+      placeholder: e.g. Zwift on Apple TV, Garmin Edge 840, nRF Connect

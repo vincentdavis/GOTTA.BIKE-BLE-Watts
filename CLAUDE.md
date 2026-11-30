@@ -80,8 +80,10 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
   advertising; the last one on can't be turned off) and wheel circumference,
   the screen-off switch (Android only; applies immediately), the device
   identity (name, manufacturer, model), add/edit/delete the presets, and
-  About › Privacy policy (`kPrivacyPolicyUrl` = https://ble.gotta.bike/privacy;
-  Google Play requires an in-app link; copies the link if no browser opens).
+  About › Help & feedback (`kSupportUrl` = the repo's GitHub issues, the
+  standard support channel) and About › Privacy policy (`kPrivacyPolicyUrl`
+  = https://ble.gotta.bike/privacy; Google Play requires an in-app link);
+  both copy the link if no browser opens.
 - `lib/screen_off_mode.dart` — "keep broadcasting with screen off":
   `ScreenOffService` (method channel `gotta.bike/keep_alive`),
   `KeepAwake` (serialised; while advertising it always holds the screen
@@ -195,7 +197,9 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
   HTML + `styles.css`, no JS (strict CSP in `_headers`, so no inline
   `style=`). `privacy.html` is THE privacy policy for every platform (App
   Store, Play, in-app link); `store/privacy-policy.md` only points to it.
-  Also `support.html` (App Store Support URL) and `terms.html`. Setup and
+  Also `support.html` (App Store Support URL; sends people to GitHub
+  issues, `.github/ISSUE_TEMPLATE/`, with `ble-watts@gotta.bike` as the
+  fallback for private matters) and `terms.html`. Setup and
   placeholders: `website/README.md`.
 - `tool/screenshots/capture_test.dart` — renders
   `website/assets/screenshots/*.png` from the real widgets with fake BLE

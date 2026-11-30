@@ -1,0 +1,75 @@
+name: Bug report
+description: Something doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Issues are public, so don't include anything private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Settings › Sensors: Cycling Power and Heart Rate on
+        2. Start advertising
+        3. Pair in Zwift ...
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Mac (App Store)
+        - Mac (download)
+        - Android phone
+        - Android tablet / foldable / Chromebook
+        - Windows
+        - Not platform specific
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model and OS version
+      placeholder: e.g. iPhone 17, iOS 27.1 / Pixel 9, Android 16 / Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the store listing or your device's app settings.
+      placeholder: e.g. 1.0.0
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Which part of the app?
+      multiple: true
+      options:
+        - Broadcasting power / cadence
+        - Heart rate sensor
+        - Speed & cadence sensor
+        - Test profiles / CSV ride import
+        - Dual record
+        - Screen-off broadcasting (Android)
+        - Settings / device name
+        - Other
+  - type: input
+    id: receiver
+    attributes:
+      label: App, bike computer or sensor involved
+      placeholder: e.g. Zwift, Garmin Edge 840, Wahoo KICKR, nRF Connect
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, CSV or other details
+      description: Drag files here. Remove anything private first.
