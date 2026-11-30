@@ -24,7 +24,7 @@ applicationId `ble.make.bike.gotta`). Paste the text blocks below into
 | Full description | see below | 4000 | 3634 (3591 without its 43 line breaks) |
 | Category | **Tools** (recommended) | n/a | n/a |
 | Tags | up to 5 from Google's list | 5 | n/a |
-| Contact email | `ble-watts@gotta.bike` (required, shown publicly) | n/a | n/a |
+| Contact email | `ble-watts@gotta.bike` (required, shown publicly; support itself is GitHub issues) | n/a | n/a |
 | Website | `https://ble.gotta.bike` (`website/`, Cloudflare Pages) | n/a | n/a |
 | Privacy policy URL | `https://ble.gotta.bike/privacy` (`website/privacy.html`) | n/a | n/a |
 
@@ -253,7 +253,10 @@ Store listing contact details are shown publicly on the listing. An email
 address is required. Phone and website are optional
 ([developer account information](https://support.google.com/googleplay/android-developer/answer/13634081)).
 
-- Email: `ble-watts@gotta.bike`.
+- Email: `ble-watts@gotta.bike` (Play requires one; this is the only
+  public place it appears). The standard support channel is GitHub issues
+  (https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues): the website's Support page and
+  Settings › About › Help & feedback lead there.
 - Website: `https://ble.gotta.bike`, the product site in `website/`
   (Cloudflare Pages, see `website/README.md`).
 - Privacy policy: `https://ble.gotta.bike/privacy` (`website/privacy.html`),

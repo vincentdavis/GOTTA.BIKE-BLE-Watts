@@ -228,11 +228,12 @@ void main() {
     });
   });
 
-  group('privacy policy link', () {
+  group('About links', () {
     Future<void> pumpAbout(
       WidgetTester tester,
-      Future<bool> Function(Uri) openUrl,
-    ) async {
+      Future<bool> Function(Uri) openUrl, {
+      String key = 'privacy-policy',
+    }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: SettingsPage(
@@ -244,7 +245,7 @@ void main() {
           ),
         ),
       );
-      final link = find.byKey(const ValueKey('privacy-policy'));
+      final link = find.byKey(ValueKey(key));
       await tester.scrollUntilVisible(
         link,
         200,
@@ -269,6 +270,19 @@ void main() {
       });
       expect(opened, [Uri.parse('https://ble.gotta.bike/privacy')]);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('opens GitHub issues for help and feedback', (tester) async {
+      final opened = <Uri>[];
+      await pumpAbout(tester, (url) async {
+        opened.add(url);
+        return true;
+      }, key: 'support');
+      expect(opened, [
+        Uri.parse(
+          'https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues',
+        ),
+      ]);
     });
 
     testWidgets('copies the link when no browser opens', (tester) async {

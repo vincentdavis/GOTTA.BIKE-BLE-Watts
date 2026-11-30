@@ -49,7 +49,7 @@ order to do it all in.
 | What's New | not shown for the first version | 4000 | n/a |
 | Primary category | **Utilities** (see [Category](#category)) | | |
 | Secondary category | **Sports** | | |
-| Support URL | `https://ble.gotta.bike/support` | | |
+| Support URL | `https://ble.gotta.bike/support` (leads to GitHub issues; see below) | | |
 | Marketing URL | `https://ble.gotta.bike` | | |
 | Privacy Policy URL | `https://ble.gotta.bike/privacy` | | |
 | Copyright | `2026 Vincent Davis` | | |
@@ -253,6 +253,18 @@ on in-app controls and capabilities):
 
 Expected result: **4+**. The full reasoning per topic is in
 `content-rating.md` (Play's IARC answers; the facts are the same).
+
+## Support URL
+
+Support goes to GitHub issues, but keep the Support URL on
+`https://ble.gotta.bike/support` rather than the issues page itself.
+Guideline 1.5 asks for "an easy way to contact you" at the Support URL,
+and the support page adds the troubleshooting answers around the GitHub
+issues link. The email is deliberately not on the site (Vincent,
+2026-11-30). If App Review rejects under 1.5 because posting needs a
+GitHub account, add `ble-watts@gotta.bike` back to `website/support.html`.
+In the app, Settings › About › Help & feedback opens GitHub issues
+directly.
 
 ## App Review information
 

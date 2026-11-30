@@ -15,13 +15,19 @@ external fonts or trackers. It is hosted on **Cloudflare Pages** at
 
 Cloudflare Pages serves `privacy.html` at `/privacy` (it strips `.html`),
 so give the stores the extensionless URLs above. `_redirects` adds
-`/privacy-policy`, `/tos`, `/mac` (latest Mac DMG) and `/releases`.
+`/privacy-policy`, `/tos`, `/help`, `/issues` (GitHub issues), `/mac`
+(latest Mac DMG) and `/releases`.
 
 ## Site details and placeholders
 
-All details are filled in: contact `ble-watts@gotta.bike`, developer
+Support goes to **GitHub issues** (https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues,
+also `/issues` via `_redirects`); every footer links "Report an issue".
+Vincent chose to keep the email off the site (2026-11-30):
+`ble-watts@gotta.bike` appears only in the store forms that require it
+(Play contact email, App Review contact). All details are filled in:
+developer
 **Vincent Davis**, terms governed by the laws of the State of Colorado,
-USA, and an effective date of November 28, 2026 on the privacy policy and
+USA, and an effective date of November 30, 2026 on the privacy policy and
 terms (change both dates whenever their content changes).
 
 If you add a placeholder later, write it in square brackets inside

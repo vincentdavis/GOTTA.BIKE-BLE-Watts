@@ -123,6 +123,13 @@ regenerates them; see that script to swap in the real GOTTA.BIKE artwork.
 
 More architecture and protocol details are in [`CLAUDE.md`](CLAUDE.md).
 
+## Support
+
+Questions, bug reports and feature requests go to
+[GitHub issues](https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues) (templates for each). The app links
+there from Settings › About, and https://ble.gotta.bike/support has the
+troubleshooting answers.
+
 ## Privacy
 
 No account, no ads, no analytics, and no network use in release builds.

@@ -1,0 +1,6 @@
+# GitHub issues is the standard support channel for GOTTA.BIKE: BLE Watts.
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting answers
+    url: https://ble.gotta.bike/support#faq
+    about: Common problems (sensor not found, cadence zero, Android screen-off) and their fixes.
