@@ -22,10 +22,10 @@ so give the stores the extensionless URLs above. `_redirects` adds
 
 Support goes to **GitHub issues** (https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues,
 also `/issues` via `_redirects`); every footer links "Report an issue".
-The email `ble-watts@gotta.bike` stays as the fallback on Support,
-Privacy and Terms (no GitHub account, private or privacy matters), since
-Apple and Google both want a direct contact method. All details are
-filled in: contact `ble-watts@gotta.bike`, developer
+Vincent chose to keep the email off the site (2026-11-30):
+`ble-watts@gotta.bike` appears only in the store forms that require it
+(Play contact email, App Review contact). All details are filled in:
+developer
 **Vincent Davis**, terms governed by the laws of the State of Colorado,
 USA, and an effective date of November 30, 2026 on the privacy policy and
 terms (change both dates whenever their content changes).

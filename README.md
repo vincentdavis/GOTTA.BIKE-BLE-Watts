@@ -128,8 +128,7 @@ More architecture and protocol details are in [`CLAUDE.md`](CLAUDE.md).
 Questions, bug reports and feature requests go to
 [GitHub issues](https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues) (templates for each). The app links
 there from Settings › About, and https://ble.gotta.bike/support has the
-troubleshooting answers. For anything private, or without a GitHub
-account, email ble-watts@gotta.bike.
+troubleshooting answers.
 
 ## Privacy
 

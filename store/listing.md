@@ -253,10 +253,10 @@ Store listing contact details are shown publicly on the listing. An email
 address is required. Phone and website are optional
 ([developer account information](https://support.google.com/googleplay/android-developer/answer/13634081)).
 
-- Email: `ble-watts@gotta.bike` (Play requires one). The standard support
-  channel is GitHub issues (https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues): the
-  website's Support page and Settings › About › Help & feedback lead
-  there, and the email is the fallback.
+- Email: `ble-watts@gotta.bike` (Play requires one; this is the only
+  public place it appears). The standard support channel is GitHub issues
+  (https://github.com/vincentdavis/GOTTA.BIKE-BLE-Watts/issues): the website's Support page and
+  Settings › About › Help & feedback lead there.
 - Website: `https://ble.gotta.bike`, the product site in `website/`
   (Cloudflare Pages, see `website/README.md`).
 - Privacy policy: `https://ble.gotta.bike/privacy` (`website/privacy.html`),

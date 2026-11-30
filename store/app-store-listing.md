@@ -49,7 +49,7 @@ order to do it all in.
 | What's New | not shown for the first version | 4000 | n/a |
 | Primary category | **Utilities** (see [Category](#category)) | | |
 | Secondary category | **Sports** | | |
-| Support URL | `https://ble.gotta.bike/support` (leads to GitHub issues, email fallback; see below) | | |
+| Support URL | `https://ble.gotta.bike/support` (leads to GitHub issues; see below) | | |
 | Marketing URL | `https://ble.gotta.bike` | | |
 | Privacy Policy URL | `https://ble.gotta.bike/privacy` | | |
 | Copyright | `2026 Vincent Davis` | | |
@@ -259,10 +259,12 @@ Expected result: **4+**. The full reasoning per topic is in
 Support goes to GitHub issues, but keep the Support URL on
 `https://ble.gotta.bike/support` rather than the issues page itself.
 Guideline 1.5 asks for "an easy way to contact you" at the Support URL,
-and posting an issue needs a GitHub account; the support page sends people
-to GitHub issues first and gives `ble-watts@gotta.bike` for anyone without
-an account. In the app, Settings › About › Help & feedback opens GitHub
-issues directly.
+and the support page adds the troubleshooting answers around the GitHub
+issues link. The email is deliberately not on the site (Vincent,
+2026-11-30). If App Review rejects under 1.5 because posting needs a
+GitHub account, add `ble-watts@gotta.bike` back to `website/support.html`.
+In the app, Settings › About › Help & feedback opens GitHub issues
+directly.
 
 ## App Review information
 

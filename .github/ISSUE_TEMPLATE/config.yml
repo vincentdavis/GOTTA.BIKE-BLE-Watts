@@ -4,6 +4,3 @@ contact_links:
   - name: Troubleshooting answers
     url: https://ble.gotta.bike/support#faq
     about: Common problems (sensor not found, cadence zero, Android screen-off) and their fixes.
-  - name: Private or privacy question (email)
-    url: https://ble.gotta.bike/privacy#contact
-    about: For anything you don't want to post publicly, or if you don't have a GitHub account.

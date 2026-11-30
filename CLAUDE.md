@@ -198,8 +198,9 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
   `style=`). `privacy.html` is THE privacy policy for every platform (App
   Store, Play, in-app link); `store/privacy-policy.md` only points to it.
   Also `support.html` (App Store Support URL; sends people to GitHub
-  issues, `.github/ISSUE_TEMPLATE/`, with `ble-watts@gotta.bike` as the
-  fallback for private matters) and `terms.html`. Setup and
+  issues, `.github/ISSUE_TEMPLATE/`; the email `ble-watts@gotta.bike` is
+  kept off public pages, only in store forms that require it) and
+  `terms.html`. Setup and
   placeholders: `website/README.md`.
 - `tool/screenshots/capture_test.dart` — renders
   `website/assets/screenshots/*.png` from the real widgets with fake BLE
