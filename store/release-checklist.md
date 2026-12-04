@@ -101,7 +101,7 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 
 - [ ] **Create app**: name `GOTTA.BIKE: BLE Watts`, default language English
       (United States), **App**, **Free**, and accept the declarations.
-- [ ] The package name comes from the first upload: `ble.make.bike.gotta`.
+- [ ] The package name comes from the first upload: `ble.watts.gotta.bike`.
       It is **permanent**, so double-check it before uploading.
 
 ## 7. Play App Signing

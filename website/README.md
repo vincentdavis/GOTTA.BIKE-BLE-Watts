@@ -44,7 +44,7 @@ Download section of `index.html`. The App Store button is a plain
 `https://apps.apple.com/app/id<APPLE ID>` once App Store Connect assigns
 the Apple ID (the site has to be live before that, since Apple asks for the
 Support and Privacy URLs first). The Google Play link
-(`ble.make.bike.gotta`) and the Mac link
+(`ble.watts.gotta.bike`) and the Mac link
 (`releases/latest/download/gotta-bike-ble-watts-macos.dmg`) are already
 the final URLs, but they only work once the app is published there. The
 Windows button points at the latest GitHub release until the Windows build
