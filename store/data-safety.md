@@ -49,7 +49,7 @@ Here is what the app does, checked in the code:
    manifest has **no `android.permission.INTERNET`**. We checked
    `build/app/intermediates/packaged_manifests/release/processReleaseManifestForPackage/AndroidManifest.xml`,
    produced by a release build of merge commit `ebfedd3` (applicationId
-   `ble.make.bike.gotta`, targetSdk 36, minSdk 24) on 2026-09-16. Its
+   `ble.make.bike.gotta`, since renamed `ble.watts.gotta.bike`, targetSdk 36, minSdk 24) on 2026-09-16. Its
    permissions are the Bluetooth ones, `FOREGROUND_SERVICE`,
    `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `WAKE_LOCK`, `POST_NOTIFICATIONS`
    (all for the optional screen-off mode, which runs no network code) and

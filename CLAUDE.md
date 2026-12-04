@@ -359,7 +359,8 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
   The screen-off mode is Android only; on a desktop Dual record also offers
   "Save CSV as…" (`RecordingFiles.canSaveAs`).
 - iOS bundle ID is `ble.watts.bike.gotta` (Android's applicationId is
-  `ble.make.bike.gotta`; they are independent). `ios/Runner/Info.plist` sets
+  `ble.watts.gotta.bike`, permanent on Play; GitHub
+  releases up to v1.3.0 used `ble.make.bike.gotta`; they are independent). `ios/Runner/Info.plist` sets
   `ITSAppUsesNonExemptEncryption = false` and has no background modes (iOS
   only advertises service UUIDs in the foreground anyway).
   `ios/Runner/PrivacyInfo.xcprivacy` (no tracking, no collected data,
