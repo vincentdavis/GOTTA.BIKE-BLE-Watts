@@ -9,7 +9,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -702,9 +702,9 @@ class _ScanSheetState extends State<_ScanSheet> {
                       ),
                       subtitle: Text(
                         [
-                          CentralUuids.kindsAdvertised(
-                            d.services,
-                          ).map((k) => kKindLabels[k]).join(', '),
+                          CentralUuids.kindsAdvertised(d.services)
+                              .map((k) => kKindLabels[k])
+                              .join(', '),
                           if (d.rssi != null) '${d.rssi} dBm',
                           d.deviceId,
                         ].where((s) => s.isNotEmpty).join(' · '),

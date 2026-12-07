@@ -4,7 +4,7 @@ import 'package:cps_emulator/dual_record_page.dart';
 import 'package:cps_emulator/dual_recorder.dart';
 import 'package:cps_emulator/recording_files.dart';
 import 'package:cps_emulator/sensor_central.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:universal_ble/universal_ble.dart';
 

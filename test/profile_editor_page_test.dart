@@ -1,7 +1,7 @@
 import 'package:cps_emulator/power_profile.dart';
 import 'package:cps_emulator/profile_editor_page.dart';
 import 'package:cps_emulator/profile_player.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _profile = PowerProfile(

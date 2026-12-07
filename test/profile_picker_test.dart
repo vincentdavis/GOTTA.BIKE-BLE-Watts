@@ -2,7 +2,7 @@ import 'package:cps_emulator/power_profile.dart';
 import 'package:cps_emulator/profile_picker.dart';
 import 'package:cps_emulator/profile_player.dart';
 import 'package:cps_emulator/profile_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A 360x800 logical phone screen; restored after the test.
