@@ -2,7 +2,7 @@ import 'package:cps_emulator/device_identity.dart';
 import 'package:cps_emulator/presets.dart';
 import 'package:cps_emulator/sensor_config.dart';
 import 'package:cps_emulator/settings_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

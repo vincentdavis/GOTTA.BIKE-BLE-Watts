@@ -1,7 +1,7 @@
 # App Store listing: GOTTA.BIKE: BLE Watts (iPhone, iPad, Mac)
 
 Everything to paste into **App Store Connect** for the first Apple release
-(`version: 1.3.0+1003000`, bundle ID `ble.watts.bike.gotta`, one record for
+(`version: 1.3.1+1003001`, bundle ID `ble.watts.bike.gotta`, one record for
 iOS + macOS, universal purchase). The build, signing and test steps are in
 `apple-app-store.md`; this file is the listing, the questionnaires and the
 order to do it all in.
