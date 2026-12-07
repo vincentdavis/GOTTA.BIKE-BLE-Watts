@@ -1,7 +1,7 @@
 # Google Play store listing: GOTTA.BIKE: BLE Watts
 
 Draft store listing for the first Play release (`version: 1.0.0+1`,
-applicationId `ble.make.bike.gotta`). Paste the text blocks below into
+applicationId `ble.watts.gotta.bike`). Paste the text blocks below into
 **Play Console > Grow users > Store presence > Main store listing**.
 
 - Every text block sits between `BEGIN`/`END` markers. The character counts

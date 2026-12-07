@@ -26,8 +26,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ble.make.bike.gotta"
+        // The Google Play package name: permanent once the first build is
+        // uploaded to Play. (GitHub releases up to v1.3.1 used
+        // ble.make.bike.gotta; those installs can't upgrade in place.)
+        applicationId = "ble.watts.gotta.bike"
         // Pinned, not Flutter's defaults, so a Flutter upgrade can't silently
         // change which phones can install the app or how Android treats it.
         // minSdk 24 (Android 7.0): BLE advertising works there, and old
