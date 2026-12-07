@@ -32,7 +32,7 @@ import 'package:cps_emulator/profile_editor_page.dart';
 import 'package:cps_emulator/profile_player.dart';
 import 'package:cps_emulator/recording_files.dart';
 import 'package:cps_emulator/sensor_central.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

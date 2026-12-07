@@ -427,9 +427,10 @@ void main() {
       expect(copy.segments, kSurfaceCrrProfile.segments);
       expect(copy.description, kSurfaceCrrProfile.description);
       expect(
-        _custom(
-          name: 'N' * kMaxProfileNameLength,
-        ).duplicate(id: 'c').name.length,
+        _custom(name: 'N' * kMaxProfileNameLength)
+            .duplicate(id: 'c')
+            .name
+            .length,
         kMaxProfileNameLength,
       );
     });

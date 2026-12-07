@@ -147,9 +147,8 @@ class SensorLink {
   Future<void> open() async {
     if (_open || _closed) return;
     _open = true;
-    _connectionSub = UniversalBle.connectionStream(
-      deviceId,
-    ).listen(_onConnectionChanged);
+    _connectionSub = UniversalBle.connectionStream(deviceId)
+        .listen(_onConnectionChanged);
     await _connect();
   }
 

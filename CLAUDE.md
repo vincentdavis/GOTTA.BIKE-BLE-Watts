@@ -14,7 +14,9 @@ Platforms: Android, iPhone + iPad (iOS/iPadOS 27+) and a native macOS app
 (macOS 27+, App Store, sandboxed), one App Store record for Apple.
 
 ## Stack
-- Flutter (Dart ^3.12.2; CI pins Flutter 3.44.7)
+- Flutter (Dart ^3.14.2; CI pins Flutter 3.50.2). Material widgets come from
+  `package:material_ui/material_ui.dart` (`package:flutter/material.dart` is
+  deprecated since Flutter 3.47)
 - BLE: `universal_ble` ^2.0.4 — peripheral / GATT-server + advertising
 - `wakelock_plus` (keep screen on while advertising / dual recording);
   `shared_preferences` (persist presets, device identity, profiles, the
