@@ -30,10 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # AGP 9.3 lint (Flutter 3.50) needs a JDK 21 to run on; the app
+      # still compiles to Java 17 bytecode (android/app/build.gradle.kts).
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
           cache: gradle
 
       - uses: subosito/flutter-action@v2
