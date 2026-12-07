@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         // The Google Play package name: permanent once the first build is
-        // uploaded to Play. (GitHub releases up to v1.3.0 used
+        // uploaded to Play. (GitHub releases up to v1.3.1 used
         // ble.make.bike.gotta; those installs can't upgrade in place.)
         applicationId = "ble.watts.gotta.bike"
         // Pinned, not Flutter's defaults, so a Flutter upgrade can't silently
